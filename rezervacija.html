@@ -1,0 +1,793 @@
+﻿<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STEAM rezervacijos mokytojams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   STEAM Center Booking - shared design system
+   Palette, type, and components used on all 3 pages.
+   >>> Swap the --logo-* variables below to match the real
+       school logo colors once you have the exact hex values. <<<
+   ========================================================== */
+
+:root {
+  /* ---- brand palette (sampled directly from the real STEAM LT Panevezys logo) ---- */
+  --logo-teal: #00bfa6;      /* primary accent - the logo's horizontal bar */
+  --logo-amber: #ffd35a;     /* warm secondary accent (status: pending) - logo's amber diagonal */
+  --logo-pink: #ff4f86;      /* logo's pink/magenta diagonal - used for hero highlights */
+  --logo-blue: #27b7d7;      /* logo's blue diagonal - used for links / info accents */
+  --logo-navy: #07121f;      /* logo's short dark diagonal - deep background tint */
+
+  /* ---- surface ---- */
+  --bg: #0a0f1a;
+  --bg-panel: #121a2b;
+  --bg-panel-2: #17233a;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* ---- text ---- */
+  --text: #e8ecf5;
+  --text-muted: #8b97ad;
+  --text-faint: #5b6579;
+
+  /* ---- status ---- */
+  --ok: #34d399;
+  --ok-bg: rgba(52, 211, 153, 0.12);
+  --warn: var(--logo-amber);
+  --warn-bg: rgba(245, 166, 35, 0.12);
+  --bad: #f87171;
+  --bad-bg: rgba(248, 113, 113, 0.12);
+
+  /* ---- type ---- */
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(0, 210, 150, 0.08), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(250, 40, 100, 0.05), transparent 35%),
+    radial-gradient(circle at 50% 100%, rgba(0, 130, 180, 0.05), transparent 45%);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.4em;
+}
+
+a { color: var(--logo-teal); }
+
+::selection { background: var(--logo-teal); color: #04201c; }
+
+:focus-visible {
+  outline: 2px solid var(--logo-teal);
+  outline-offset: 2px;
+}
+
+/* ---------------- layout shell ---------------- */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  background: rgba(10, 15, 26, 0.75);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav__brand .dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--logo-teal);
+  box-shadow: 0 0 12px var(--logo-teal);
+}
+
+.nav__logo {
+  height: 32px;
+  width: auto;
+}
+
+.nav__links {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.92rem;
+}
+
+.nav__links a, .nav__links button {
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s, background 0.15s;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav__links a:hover, .nav__links a.active, .nav__links button:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+.nav-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, .04);
+  color: var(--text);
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-direction: column;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+@media (max-width: 680px) {
+  .nav { flex-wrap: wrap; }
+  .nav-toggle { display: flex; margin-left: auto; }
+  .nav__links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: .75rem;
+  }
+  .nav.open .nav__links { display: flex; }
+  .nav__links a, .nav__links button { width: 100%; text-align: left; }
+}
+
+main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); }
+
+.section { padding: clamp(2.5rem, 6vw, 5rem) 0; }
+
+footer.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 2rem clamp(1rem, 4vw, 3rem) 3rem;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ---------------- hero ---------------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  padding: clamp(2.5rem, 8vw, 6rem) clamp(1rem, 4vw, 3rem) clamp(2rem, 6vw, 4rem);
+  max-width: 1180px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; text-align: left; }
+}
+
+.hero__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--logo-teal);
+  margin-bottom: 1rem;
+  display: inline-block;
+}
+
+.hero h1 {
+  font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+  line-height: 1.05;
+  margin-bottom: 0.6em;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--logo-teal);
+}
+
+.hero p.lead {
+  color: var(--text-muted);
+  font-size: 1.08rem;
+  max-width: 46ch;
+  margin-bottom: 1.8rem;
+}
+
+.hero__cta { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+
+.hero__canvas-wrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  max-height: 440px;
+}
+
+#hero-canvas { width: 100%; height: 100%; display: block; }
+
+/* ---------------- buttons ---------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.72rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s, border-color 0.15s;
+}
+.btn:active { transform: translateY(1px); }
+
+.btn--primary {
+  background: var(--logo-teal);
+  color: #04201c;
+  box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.4);
+}
+.btn--primary:hover { box-shadow: 0 6px 22px -6px rgba(45, 212, 191, 0.55); }
+
+.btn--ghost {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.btn--ghost:hover { background: rgba(255,255,255,0.06); }
+
+.btn--danger { background: var(--bad); color: #2a0a0a; }
+.btn--ok { background: var(--ok); color: #04241a; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn--block { width: 100%; justify-content: center; }
+.btn--sm { padding: 0.45rem 0.9rem; font-size: 0.82rem; }
+
+/* ---------------- cards / panels ---------------- */
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem;
+}
+
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.card:hover { border-color: var(--border-strong); }
+
+/* ---------------- filters ---------------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding: 1.1rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 1.6rem;
+}
+
+.field { display: flex; flex-direction: column; gap: 0.35rem; flex: 1 1 160px; }
+.field label { font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono); letter-spacing: 0.03em; }
+
+input, select, textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.8rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--logo-teal); }
+textarea { resize: vertical; min-height: 80px; }
+
+/* ---------------- schedule list ---------------- */
+
+.schedule-grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.slot-card { display: flex; flex-direction: column; gap: 0.5rem; }
+.slot-card__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
+.slot-card__date { font-family: var(--font-mono); font-size: 0.82rem; color: var(--logo-teal); }
+.slot-card__lab { font-weight: 600; }
+.slot-card__meta { color: var(--text-muted); font-size: 0.88rem; }
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge--pending { background: var(--warn-bg); color: var(--warn); }
+.badge--approved { background: var(--ok-bg); color: var(--ok); }
+.badge--rejected { background: var(--bad-bg); color: var(--bad); }
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+/* ---------------- forms / auth ---------------- */
+
+.auth-shell {
+  max-width: 420px;
+  margin: 3rem auto;
+}
+
+.auth-shell .panel { display: flex; flex-direction: column; gap: 1rem; }
+
+.divider {
+  display: flex; align-items: center; gap: 0.8rem;
+  color: var(--text-faint); font-size: 0.8rem;
+  margin: 0.2rem 0;
+}
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+.oauth-btn {
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  padding: 0.7rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit; font-weight: 600; font-size: 0.9rem;
+}
+.oauth-btn:hover { background: rgba(255,255,255,0.06); }
+.oauth-btn img, .oauth-btn svg { width: 18px; height: 18px; }
+
+.form-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.form-grid .field--full { grid-column: 1 / -1; }
+@media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+
+.msg { font-size: 0.86rem; padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); }
+.msg--error { background: var(--bad-bg); color: var(--bad); }
+.msg--ok { background: var(--ok-bg); color: var(--ok); }
+
+/* ---------------- table (staff dashboard) ---------------- */
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 760px; }
+th, td { text-align: left; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); background: var(--bg-panel); position: sticky; top: 0; }
+tbody tr:hover { background: rgba(255,255,255,0.03); }
+td.note-cell { white-space: normal; max-width: 220px; color: var(--text-muted); }
+
+.tabs { display: flex; gap: 0.4rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.tab {
+  font: inherit; font-size: 0.85rem; font-weight: 600;
+  padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--border-strong);
+  background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.tab.active { background: var(--logo-teal); color: #04201c; border-color: transparent; }
+
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.9rem; margin-bottom: 1.6rem; }
+.stat { padding: 1rem; }
+.stat .n { font-family: var(--font-display); font-size: 1.9rem; }
+.stat .l { color: var(--text-muted); font-size: 0.82rem; }
+
+/* ---------------- utility ---------------- */
+
+.hidden { display: none !important; }
+.flex { display: flex; align-items: center; gap: 0.6rem; }
+.space-between { justify-content: space-between; }
+.muted { color: var(--text-muted); }
+.mt-lg { margin-top: 2rem; }
+.center { text-align: center; }
+
+.loader {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--border-strong); border-top-color: var(--logo-teal);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.section-title { display:flex; align-items:center; gap:0.7rem; margin-bottom: 1.4rem; }
+.section-title .tag { font-family: var(--font-mono); font-size: 0.75rem; color: var(--logo-teal); border: 1px solid rgba(0,210,150,0.3); padding: 0.2rem 0.6rem; border-radius: 999px; }
+
+/* ---------------- photo gallery strip ---------------- */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 160px;
+  gap: 0.6rem;
+}
+.gallery figure {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.gallery img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.5s ease;
+  filter: saturate(1.05);
+}
+.gallery figure:hover img { transform: scale(1.06); }
+.gallery figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.76rem;
+  color: var(--text);
+  background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);
+}
+.gallery .g-wide { grid-column: span 2; }
+.gallery .g-tall { grid-row: span 2; }
+@media (max-width: 860px) {
+  .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 130px; }
+  .gallery .g-wide { grid-column: span 2; }
+  .gallery .g-tall { grid-row: span 1; }
+}
+
+/* ---------------- partner logos strip ---------------- */
+
+.partners {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+.partners .chip {
+  background: #fff;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.9rem;
+  display: flex;
+  align-items: center;
+  height: 46px;
+}
+.partners .chip img { height: 100%; width: auto; object-fit: contain; }
+
+.preview-banner {
+  background: var(--warn-bg); color: var(--warn); font-family: var(--font-mono);
+  font-size: 0.78rem; text-align: center; padding: 0.5rem; letter-spacing: 0.03em;
+}
+
+
+.message { min-height: 1.2rem; font-weight: 700; margin: 0.4rem 0 0; }
+.message.good { color: var(--ok); }
+.message.bad { color: var(--bad); }
+.empty { text-align: center; padding: 2rem 1rem; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+.list { display: grid; gap: 0.9rem; }
+.slot-card__private { margin-top: 0.45rem; padding: 0.75rem; border-radius: var(--radius-sm); background: rgba(255, 79, 134, 0.10); border: 1px solid rgba(255, 79, 134, 0.22); color: var(--text); }
+.slot-card__actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; }
+.profile-line { color: var(--text-muted); }
+.nav__logo { background: #fff; border-radius: 8px; padding: 4px 8px; height: 28px; box-shadow: 0 10px 22px rgba(0,0,0,.18); }
+[hidden], .hidden { display: none !important; }
+.oauth-note { margin: 0; font-size: 0.82rem; color: var(--text-muted); }
+.teacher-booking-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr); gap: 1rem; align-items: start; }
+.teacher-booking-grid > * { min-width: 0; }
+.field { min-width: 0; }
+.field--wide { grid-column: 1 / -1; }
+.account-settings { margin-bottom: 1rem; }
+.account-settings summary {
+  cursor: pointer;
+  color: var(--logo-teal);
+  font-family: var(--font-display);
+  font-weight: 600;
+  list-style: none;
+}
+.account-settings summary::-webkit-details-marker { display: none; }
+.account-settings summary::after { content: " +"; color: var(--text-muted); }
+.account-settings[open] summary::after { content: " -"; }
+.profile-notice {
+  margin-bottom: 1rem;
+  padding: .9rem 1rem;
+  border: 1px solid rgba(255, 211, 90, .35);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 211, 90, .1);
+  color: #ffe7a0;
+}
+.profile-avatar-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: end;
+  grid-column: 1 / -1;
+}
+.profile-avatar-preview {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: rgba(0, 191, 166, .14);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--border-strong);
+  color: var(--logo-teal);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+@media (max-width: 860px) { .teacher-booking-grid { grid-template-columns: 1fr; } }
+@media (max-width: 680px) {
+  .profile-avatar-row { grid-template-columns: 1fr; }
+  .profile-avatar-preview { width: 64px; height: 64px; }
+}
+</style>
+<link rel="stylesheet" href="./assets/css/official-light.css?v41">
+</head>
+<body>
+<div class="psc-topbar">
+  <div class="psc-topbar__links"><button class="psc-lang" type="button" data-lang-switch="lt" aria-label="Perjungti į lietuvių kalbą">LT</button><button class="psc-lang" type="button" data-lang-switch="en" aria-label="Switch to English">EN</button></div>
+</div>
+<nav class="nav">
+  <a href="./index.html" class="nav__brand"><img src="./assets/images/steam-logo-panevezys-large.png" alt="STEAM Panevezys" class="nav__logo"> <span>STEAM centras</span></a>
+  <button class="nav-toggle" type="button" aria-label="Atidaryti meniu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <div class="nav__links">
+    <a href="./index.html" data-lt="Tvarkaraštis" data-en="Schedule">Tvarkaraštis</a>
+    <a href="./rezervacija.html" class="active" data-lt="Rezervacija" data-en="Booking">Rezervacija</a>
+    <a href="./staff.html" data-lt="Darbuotojams" data-en="Staff">Darbuotojams</a>
+    <a href="https://paneveziosc.lt/en/about-us/" data-lt="Apie mus" data-en="About us">About us</a>
+    <a href="https://paneveziosc.lt/en/projects/" data-lt="Projektai" data-en="Projects">Projects</a>
+    <a href="https://paneveziosc.lt/en/contacts/" data-lt="Kontaktai" data-en="Contacts">Contacts</a>
+  </div>
+</nav>
+
+<main>
+  <div id="auth-panel" class="auth-shell">
+    <div class="panel">
+      <div>
+        <span class="hero__eyebrow" data-lt="Mokytojams" data-en="For teachers">Mokytojams</span>
+        <h2 id="auth-title" data-lt="Prisijunkite, kad rezervuotumėte" data-en="Sign in to book">Prisijunkite, kad rezervuotumėte</h2>
+        <p class="muted" style="margin-top:0.3rem;" data-lt="Mokytojai gali pateikti laboratorijos rezervacijos prašymą ir matyti jo būseną." data-en="Teachers can submit a laboratory booking request and follow its status.">Mokytojai gali pateikti laboratorijos rezervacijos prašymą ir matyti jo būseną.</p>
+      </div>
+
+      <div class="notice" style="margin:0.75rem 0 1rem;">
+        <strong data-lt="Nemokamas prisijungimas" data-en="Free sign in">Nemokamas prisijungimas</strong>
+        <p class="muted" style="margin:0.25rem 0 0;" data-lt="Naudojamas paprastas el. pašto ir slaptažodžio prisijungimas." data-en="A simple email and password sign-in is used.">Naudojamas paprastas el. pašto ir slaptažodžio prisijungimas.</p>
+      </div>
+
+      <div class="tabs" id="auth-tabs" style="margin-bottom: -0.2rem;">
+        <button class="tab active" type="button" data-mode="login" data-lt="Prisijungti" data-en="Sign in">Prisijungti</button>
+        <button class="tab" type="button" data-mode="signup" data-lt="Registruotis" data-en="Register">Registruotis</button>
+      </div>
+
+      <form id="signin-form">
+        <div class="field"><label for="l-email" data-lt="El. paštas" data-en="Email">El. paštas</label><input name="email" type="email" id="l-email" autocomplete="username" required></div>
+        <div class="field"><label for="l-pass" data-lt="Slaptažodis" data-en="Password">Slaptažodis</label><input name="password" type="password" id="l-pass" autocomplete="current-password" required></div>
+        <button class="btn btn--primary btn--block mt-lg" type="submit" data-lt="Prisijungti" data-en="Sign in">Prisijungti</button>
+        <p id="signin-msg" class="message"></p>
+      </form>
+
+      <form id="reset-request-form" class="hidden">
+        <div class="notice" style="margin:0 0 1rem;">
+          <strong data-lt="Slaptažodžio atkūrimas" data-en="Password recovery">Slaptažodžio atkūrimas</strong>
+          <p class="muted" style="margin:0.25rem 0 0;" data-lt="Įveskite paskyros el. paštą. Jei paskyra yra, gausite saugią slaptažodžio keitimo nuorodą." data-en="Enter your account email. If the account exists, you will receive a secure password reset link.">Įveskite paskyros el. paštą. Jei paskyra yra, gausite saugią slaptažodžio keitimo nuorodą.</p>
+        </div>
+        <div class="field"><label for="reset-email" data-lt="El. paštas" data-en="Email">El. paštas</label><input name="email" type="email" id="reset-email" autocomplete="username" required></div>
+        <button class="btn btn--primary btn--block mt-lg" type="submit" data-lt="Siųsti atkūrimo nuorodą" data-en="Send reset link">Siųsti atkūrimo nuorodą</button>
+        <p id="reset-request-msg" class="message"></p>
+      </form>
+
+      <form id="signup-form" class="hidden">
+        <div class="field"><label for="s-name" data-lt="Vardas, pavardė" data-en="Full name">Vardas, pavardė</label><input name="teacher_name" type="text" id="s-name" required></div>
+        <div class="field"><label for="s-school" data-lt="Mokykla" data-en="School">Mokykla</label><input name="school_name" type="text" id="s-school" required></div>
+        <div class="field"><label for="s-phone" data-lt="Kontaktinis telefonas" data-en="Contact phone">Kontaktinis telefonas</label><input name="phone" type="text" id="s-phone" autocomplete="tel" required></div>
+        <div class="field"><label for="s-email" data-lt="El. paštas" data-en="Email">El. paštas</label><input name="email" type="email" id="s-email" autocomplete="username" required></div>
+        <div class="field"><label for="s-pass" data-lt="Slaptažodis" data-en="Password">Slaptažodis</label><input name="password" type="password" id="s-pass" autocomplete="new-password" minlength="6" required></div>
+        <button class="btn btn--primary btn--block mt-lg" type="submit" data-lt="Sukurti paskyrą" data-en="Create account">Sukurti paskyrą</button>
+        <p id="signup-msg" class="message"></p>
+      </form>
+
+      <p class="muted center" style="font-size:0.85rem;" id="auth-switch-line">
+        Neturite paskyros? <a href="#" id="link-to-signup">Registruotis</a>
+      </p>
+    </div>
+  </div>
+
+  <div id="password-reset-panel" class="auth-shell" hidden>
+    <div class="panel">
+      <span class="hero__eyebrow" data-lt="Saugus slaptažodžio keitimas" data-en="Secure password reset">Saugus slaptažodžio keitimas</span>
+      <h2 data-lt="Sukurkite naują slaptažodį" data-en="Create a new password">Sukurkite naują slaptažodį</h2>
+      <p class="muted" data-lt="Įveskite naują slaptažodį. Senas slaptažodis nerodomas ir jo niekas negali matyti." data-en="Enter a new password. The old password is never shown and nobody can see it.">Įveskite naują slaptažodį. Senas slaptažodis nerodomas ir jo niekas negali matyti.</p>
+      <form id="new-password-form">
+        <div class="field"><label for="new-password" data-lt="Naujas slaptažodis" data-en="New password">Naujas slaptažodis</label><input name="password" type="password" id="new-password" autocomplete="new-password" minlength="6" required></div>
+        <div class="field"><label for="new-password-repeat" data-lt="Pakartokite slaptažodį" data-en="Repeat password">Pakartokite slaptažodį</label><input name="password_repeat" type="password" id="new-password-repeat" autocomplete="new-password" minlength="6" required></div>
+        <button class="btn btn--primary btn--block mt-lg" type="submit" data-lt="Išsaugoti naują slaptažodį" data-en="Save new password">Išsaugoti naują slaptažodį</button>
+        <p id="new-password-msg" class="message"></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="teacher-panel" class="section" hidden>
+    <div class="section-title">
+      <div>
+        <h1 id="teacher-name" style="margin:0;">Mokytojo paskyra</h1>
+        <p id="teacher-info" class="profile-line"></p>
+      </div>
+      <button id="signout-btn" class="btn btn--ghost btn--sm" type="button" data-lt="Atsijungti" data-en="Sign out">Atsijungti</button>
+    </div>
+
+    <p id="profile-notice" class="profile-notice" hidden></p>
+
+    <details id="account-settings" class="panel account-settings">
+      <summary data-lt="Paskyros nustatymai" data-en="Account settings">Paskyros nustatymai</summary>
+      <form id="profile-form" class="form-grid mt-lg">
+        <div class="profile-avatar-row">
+          <div id="profile-avatar-preview" class="profile-avatar-preview">M</div>
+          <div class="field"><label data-lt="Profilio nuotrauka" data-en="Profile photo">Profilio nuotrauka</label><input name="avatar_file" id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp"><input name="avatar_url" id="profile-avatar" type="url" placeholder="arba nuotraukos URL" data-placeholder-lt="arba nuotraukos URL" data-placeholder-en="or photo URL"></div>
+        </div>
+        <div class="field"><label data-lt="Vardas, pavarde" data-en="Full name">Vardas, pavarde</label><input name="teacher_name" id="profile-name" required></div>
+        <div class="field"><label data-lt="Mokykla" data-en="School">Mokykla</label><input name="school_name" id="profile-school" required></div>
+        <div class="field"><label data-lt="Kontaktinis telefonas" data-en="Contact phone">Kontaktinis telefonas</label><input name="phone" id="profile-phone" autocomplete="tel" required></div>
+        <div class="field"><label data-lt="El. paštas" data-en="Email">El. paštas</label><input name="email" id="profile-email" type="email" autocomplete="email" required></div>
+        <div class="field field--wide"><label data-lt="Naujas slaptazodis" data-en="New password">Naujas slaptazodis</label><input name="password" id="profile-password" type="password" autocomplete="new-password" minlength="6" placeholder="Pildykite tik jei norite pakeisti" data-placeholder-lt="Pildykite tik jei norite pakeisti" data-placeholder-en="Fill only if you want to change it"></div>
+        <div class="field field--wide">
+          <button class="btn btn--primary" type="submit" data-lt="Issaugoti paskyra" data-en="Save account">Issaugoti paskyra</button>
+          <p id="profile-msg" class="message"></p>
+        </div>
+      </form>
+    </details>
+
+    <div class="teacher-booking-grid">
+      <div class="panel">
+        <h2 data-lt="Pateikti rezervacijos prasyma" data-en="Submit booking request">Pateikti rezervacijos prasyma</h2>
+        <form id="booking-form">
+          <div class="form-grid">
+            <div class="field"><label data-lt="Data" data-en="Date">Data</label><input name="booking_date" type="date" required></div>
+            <div class="field"><label data-lt="Laikas" data-en="Time">Laikas</label><input name="start_time" placeholder="8 arba 08:45" data-placeholder-lt="8 arba 08:45" data-placeholder-en="8 or 08:45" required></div>
+            <div class="field"><label data-lt="Laboratorija" data-en="Laboratory">Laboratorija</label><select name="laboratory_id" id="booking-lab" required></select></div>
+            <div class="field field--wide"><label data-lt="Veikla" data-en="Activity">Veikla</label><select name="activity_id" id="booking-activity" required></select></div>
+            <div class="field"><label data-lt="Klase" data-en="Class">Klase</label><input name="class_name" placeholder="pvz. 6a" data-placeholder-lt="pvz. 6a" data-placeholder-en="e.g. 6a"></div>
+            <div class="field"><label data-lt="Mokiniu skaicius" data-en="Number of students">Mokiniu skaicius</label><input name="students_count" type="number" min="1" max="40" placeholder="18"></div>
+            <div class="field field--full"><label data-lt="Pastaba" data-en="Note">Pastaba</label><textarea name="public_note" placeholder="Papildoma informacija darbuotojams..." data-placeholder-lt="Papildoma informacija darbuotojams..." data-placeholder-en="Additional information for staff..."></textarea></div>
+          </div>
+          <button class="btn btn--primary mt-lg" type="submit" data-lt="Siusti rezervacija" data-en="Send booking request">Siusti rezervacija</button>
+          <p id="booking-msg" class="message"></p>
+        </form>
+      </div>
+
+      <div>
+        <div class="section-title"><h2 style="margin:0;" data-lt="Mano rezervacijos" data-en="My bookings">Mano rezervacijos</h2><span class="tag" data-lt="statusas gyvai" data-en="live status">statusas gyvai</span></div>
+        <div id="my-bookings" class="schedule-grid"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+function setAuthMode(mode) {
+  const isSignup = mode === "signup";
+  const isReset = mode === "reset";
+  const lang = localStorage.getItem("steamBookingLanguage") === "en" ? "en" : "lt";
+  const t = (lt, en) => lang === "en" ? en : lt;
+  document.querySelectorAll("#auth-tabs .tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.mode === mode));
+  document.getElementById("signin-form").classList.toggle("hidden", isSignup || isReset);
+  document.getElementById("signup-form").classList.toggle("hidden", !isSignup);
+  document.getElementById("reset-request-form").classList.toggle("hidden", !isReset);
+  document.getElementById("auth-title").textContent = isReset ? t("Atkurkite slaptažodį", "Reset your password") : (isSignup ? t("Susikurkite paskyrą", "Create your account") : t("Prisijunkite, kad rezervuotumėte", "Sign in to book"));
+  document.getElementById("auth-switch-line").innerHTML = isReset
+    ? t('Prisiminėte slaptažodį? <a href="#" id="link-to-login">Prisijungti</a>', 'Remembered your password? <a href="#" id="link-to-login">Sign in</a>')
+    : (isSignup
+    ? t('Jau turite paskyrą? <a href="#" id="link-to-login">Prisijungti</a>', 'Already have an account? <a href="#" id="link-to-login">Sign in</a>')
+    : t('Neturite paskyros? <a href="#" id="link-to-signup">Registruotis</a> · <a href="#" id="link-to-reset">Pamiršote slaptažodį?</a>', 'No account yet? <a href="#" id="link-to-signup">Register</a> · <a href="#" id="link-to-reset">Forgot password?</a>'));
+}
+document.addEventListener("click", (event) => {
+  if (event.target.matches("#auth-tabs .tab")) setAuthMode(event.target.dataset.mode);
+  if (event.target.id === "link-to-signup") { event.preventDefault(); setAuthMode("signup"); }
+  if (event.target.id === "link-to-login") { event.preventDefault(); setAuthMode("login"); }
+  if (event.target.id === "link-to-reset") { event.preventDefault(); setAuthMode("reset"); }
+});
+window.addEventListener("steam-language-change", () => {
+  const activeTab = document.querySelector("#auth-tabs .tab.active");
+  setAuthMode(activeTab ? activeTab.dataset.mode : "login");
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./assets/js/config.js?v41"></script>
+<script src="./assets/js/api.js?v41"></script>
+<script src="./assets/js/booking.js?v41"></script>
+<aside class="accessibility-widget" data-accessibility-widget>
+  <button class="accessibility-toggle" type="button" data-a11y-toggle aria-label="Atidaryti pritaikymo įrankius">Aa</button>
+  <div class="accessibility-panel" aria-label="Pritaikymo įrankiai">
+    <strong>Pritaikymo įrankiai</strong>
+    <button type="button" data-a11y-action="large">Padidinti tekstą</button>
+    <button type="button" data-a11y-action="small">Sumažinti tekstą</button>
+    <button type="button" data-a11y-action="gray">Pilkos spalvos</button>
+    <button type="button" data-a11y-action="contrast">Didelis kontrastas</button>
+    <button type="button" data-a11y-action="reset">Reset</button>
+  </div>
+</aside>
+<footer class="site-footer" data-lt="Panevėžio švietimo centras - rezervacijų sistema mokytojams" data-en="Panevėžys Education Centre - teacher booking system">Panevėžio švietimo centras - rezervacijų sistema mokytojams</footer>
+<script>
+document.querySelectorAll(".nav-toggle").forEach((button) => {
+  button.addEventListener("click", () => {
+    const nav = button.closest(".nav");
+    const open = !nav.classList.contains("open");
+    nav.classList.toggle("open", open);
+    button.setAttribute("aria-expanded", String(open));
+  });
+});
+</script><script src="./assets/js/site-ui.js?v41"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
